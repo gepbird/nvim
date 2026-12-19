@@ -36,6 +36,15 @@ let
       })
     ];
   });
+  telescope-ui-select-nvim = pkgs.vimPlugins.telescope-ui-select-nvim.overrideAttrs (o: {
+    patches = (o.patches or [ ]) ++ [
+      (pkgs.fetchpatch {
+        name = "fix-deprecation.patch";
+        url = "https://github.com/nvim-telescope/telescope-ui-select.nvim/compare/master...gepbird:telescope-ui-select.nvim:fix/deprecation/vim.F.if_nil.patch";
+        hash = "sha256-zH1jCUw/vIf2Wq9I8GtxlzzAgqFpNrPQbvBIbSjmsfw=";
+      })
+    ];
+  });
 in
 {
   extraPlugins = with pkgs.vimPlugins; [
