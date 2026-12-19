@@ -104,8 +104,25 @@ in
 
   extraConfigLua = "require 'gep'";
 
-  # TODO: unused
   nixpkgs.overlays = [
+    # plenary is pulled in as a dependency by telescope and others, patch it everywhere
+    (final: prev: {
+      vimPlugins = prev.vimPlugins.extend (
+        vfinal: vprev: {
+          plenary-nvim = vprev.plenary-nvim.overrideAttrs (o: {
+            patches = (o.patches or [ ]) ++ [
+              (final.fetchpatch {
+                name = "fix-deprecation.patch";
+                url = "https://github.com/nvim-lua/plenary.nvim/pull/685.patch";
+                hash = "sha256-Mp5tcZKcL8ogbN/6YWlMwggoGMOQX06hgvXmkyokSS0=";
+              })
+            ];
+          });
+        }
+      );
+    })
+
+    # TODO: unused
     # DISABLED: try to reproduce the slowdown without this patch
     # https://github.com/nvim-treesitter/nvim-treesitter-textobjects/issues/461
     # https://github.com/tree-sitter/tree-sitter/issues/973
